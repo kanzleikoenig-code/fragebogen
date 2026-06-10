@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Анкета о состоянии здоровья</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    padding: 0 0 40px 0;
+  }
+
+  .top-bar {
+    background: #1a6b3c;
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .top-bar .logo {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .top-bar h1 { font-size: 16px; font-weight: 600; line-height: 1.2; }
+  .top-bar p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+  .progress-bar {
+    height: 4px;
+    background: #d4ead9;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #1a6b3c;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .container { padding: 16px; max-width: 560px; margin: 0 auto; }
+
+  .notice-card {
+    background: #fff8e1;
+    border: 1px solid #f0c040;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+  }
+  .notice-card .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .notice-card p { font-size: 12.5px; line-height: 1.6; color: #5a4a00; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #1a6b3c;
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+  }
+
+  .statur-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .input-wrap label { display: block; font-size: 13px; color: #666; margin-bottom: 5px; }
+  .input-wrap input {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 16px;
+    background: #fff;
+    color: #1a1a1a;
+    -webkit-appearance: none;
+  }
+  .input-wrap input:focus { outline: none; border-color: #1a6b3c; }
+
+  .q-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1.5px solid #e8e8e8;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: #b8ddc5; }
+  .q-card.answered-ja { border-color: #f0c040; }
+
+  .q-header { display: flex; gap: 10px; margin-bottom: 12px; }
+  .q-num {
+    width: 26px; height: 26px; flex-shrink: 0;
+    background: #f0f0f0;
+    border-radius: 50%;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    color: #888;
+  }
+  .q-card.answered .q-num { background: #d4ead9; color: #1a6b3c; }
+  .q-card.answered-ja .q-num { background: #fff0c0; color: #8a6000; }
+
+  .q-text { font-size: 14px; line-height: 1.6; color: #1a1a1a; padding-top: 3px; }
+
+  .yn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .yn-btn {
+    height: 44px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .yn-btn:active { transform: scale(0.97); }
+  .yn-btn.sel-ja {
+    background: #fff8e1;
+    border-color: #f0c040;
+    color: #7a5500;
+  }
+  .yn-btn.sel-nein {
+    background: #eaf5ee;
+    border-color: #1a6b3c;
+    color: #1a6b3c;
+  }
+
+  .q-note {
+    margin-top: 12px;
+    background: #fdf3d0;
+    border-left: 3px solid #f0c040;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #5a4a00;
+    line-height: 1.5;
+    display: none;
+  }
+  .q-note.visible { display: block; }
+
+  .extra-input {
+    margin-top: 10px;
+    display: none;
+  }
+  .extra-input.visible { display: block; }
+  .extra-input input {
+    width: 100%;
+    height: 40px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    background: #fff;
+    color: #1a1a1a;
+  }
+  .extra-input input:focus { outline: none; border-color: #1a6b3c; }
+  .extra-input label { font-size: 13px; color: #666; margin-bottom: 5px; display: block; }
+
+  .arzt-section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 8px;
+    border: 1.5px solid #e8e8e8;
+  }
+  .arzt-section label { font-size: 13px; color: #444; margin-bottom: 6px; display: block; line-height: 1.5; }
+  .arzt-section textarea {
+    width: 100%;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    color: #1a1a1a;
+    resize: vertical;
+    min-height: 90px;
+    font-family: inherit;
+  }
+  .arzt-section textarea:focus { outline: none; border-color: #1a6b3c; }
+
+  .name-section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 12px;
+    border: 1.5px solid #e8e8e8;
+  }
+  .name-section label { font-size: 13px; color: #444; margin-bottom: 5px; display: block; }
+  .name-section input {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    background: #fff;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+  }
+  .name-section input:focus { outline: none; border-color: #1a6b3c; }
+
+  .submit-area { margin-top: 24px; }
+  .submit-btn {
+    width: 100%;
+    height: 52px;
+    background: #1a6b3c;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .submit-btn:active { background: #145530; transform: scale(0.99); }
+  .submit-btn:disabled { background: #aaa; cursor: default; }
+
+  .validation-msg {
+    font-size: 13px;
+    color: #cc3300;
+    text-align: center;
+    margin-top: 10px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .result-screen .check { font-size: 56px; margin-bottom: 16px; }
+  .result-screen h2 { font-size: 22px; font-weight: 700; color: #1a6b3c; margin-bottom: 10px; }
+  .result-screen p { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 20px; }
+  .result-box {
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid #ddd;
+    padding: 16px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #333;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 16px;
+  }
+  .copy-btn {
+    width: 100%;
+    height: 46px;
+    background: #fff;
+    border: 1.5px solid #1a6b3c;
+    color: #1a6b3c;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:active { background: #eaf5ee; }
+
+  .copied-toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    background: #1a6b3c;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .copied-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">🏥</div>
+  <div>
+    <h1>Анкета о состоянии здоровья</h1>
+    <p>Страхование жизни · Fairfekt GmbH</p>
+  </div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="container" id="formContainer">
+
+  <div style="height:12px"></div>
+
+  <div class="notice-card">
+    <div class="icon">⚠️</div>
+    <p>Ссылаемся на отдельно выданное вам уведомление согласно § 19 абз. 5 Закона о договорах страхования (VVG) о последствиях нарушения установленной законом обязанности раскрытия информации. Содержание можно найти на стр. 9–10 выданной вам потребительской информации.<br><br>
+    <strong>Вопросы о состоянии здоровья необходимо отвечать на основе лучших знаний, тщательно, полно и правдиво.</strong></p>
+  </div>
+
+  <div class="section-label">Физические данные</div>
+  <div class="statur-row">
+    <div class="input-wrap">
+      <label>Рост (см)</label>
+      <input type="number" id="groesse" placeholder="напр. 175" min="100" max="250">
+    </div>
+    <div class="input-wrap">
+      <label>Вес (кг)</label>
+      <input type="number" id="gewicht" placeholder="напр. 75" min="30" max="300">
+    </div>
+  </div>
+
+  <div class="section-label">Вопросы о состоянии здоровья</div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="section-label" style="margin-top:20px;">Врачи / терапевты</div>
+  <div class="arzt-section">
+    <label>Имя, адрес и номер телефона врачей, натуропатов или иных терапевтов (при ответе «Да» на вопросы 1–7):</label>
+    <textarea id="arztAngaben" placeholder="Напр.: Др. Иванов, ул. Ленина 5, тел. +49 30 …"></textarea>
+  </div>
+
+  <div class="section-label">Данные страхователя</div>
+  <div class="name-section">
+    <label>Имя и фамилия</label>
+    <input type="text" id="kundeVorname" placeholder="Имя Фамилия">
+    <label>Дата рождения</label>
+    <input type="date" id="kundeDob">
+    <label>Телефон / WhatsApp</label>
+    <input type="tel" id="kundeTel" placeholder="+49 …">
+  </div>
+
+  <div class="submit-area">
+    <button class="submit-btn" onclick="submitForm()" id="submitBtn">
+      ✅ Отправить анкету
+    </button>
+    <div class="validation-msg" id="validationMsg">
+      Пожалуйста, ответьте на все вопросы (1–12) перед отправкой.
+    </div>
+  </div>
+
+</div>
+
+<!-- Result screen -->
+<div class="result-screen" id="resultScreen">
+  <div class="check">✅</div>
+  <h2>Анкета заполнена!</h2>
+  <p>Пожалуйста, скопируйте результат ниже и отправьте его вашему консультанту в WhatsApp или по электронной почте.</p>
+  <div class="result-box" id="resultBox"></div>
+  <button class="copy-btn" onclick="copyResult()">📋 Скопировать результат</button>
+</div>
+
+<div class="copied-toast" id="copiedToast">Скопировано!</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "Имеются или имелись в течение последних 3 лет жалобы, заболевания, аномалии (деформации, пороки развития, импланты), нарушения развития или последствия несчастных случаев, которые НЕ лечились врачами, натуропатами или иными терапевтами?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 2,
+    text: "Проводились ли в течение последних 3 лет лечение/обследования у врачей, натуропатов или иных терапевтов, либо были ли выявлены нарушения здоровья/аномалии? Необходимо также указать вирусные инфекции (напр. гепатит, ВИЧ) или иные болезненные состояния (напр. ревматизм, аллергия, астма).",
+    note: null,
+    extra: null
+  },
+  {
+    id: 3,
+    text: "Рекомендовано ли лечение/обследование у врачей, натуропатов или иных терапевтов в будущем?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 4,
+    text: "Осуществляется или осуществлялось в прошлом регулярное употребление наркотиков, медикаментов или алкоголя?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 5,
+    text: "Проводились ли в течение последних 5 лет лечение/обследования в больницах, санаториях, у психотерапевтов или психологов?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 6,
+    text: "Рекомендовано ли лечение/обследование в больницах, санаториях, у психотерапевтов или психологов в будущем?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 7,
+    text: "Имеется или имелось снижение трудоспособности, неспособность к несению службы, профессиональная нетрудоспособность, признанная инвалидность, вред от военной службы, необходимость ухода — либо подавался или планируется соответствующий запрос?",
+    note: null,
+    extra: null
+  },
+  {
+    id: 8,
+    text: "Отсутствуют ли зубы (кроме зубов мудрости), которые не заменены протезом и промежуток которых не закрыт? Если да — укажите количество.",
+    note: null,
+    extra: { label: "Количество отсутствующих зубов:", placeholder: "напр. 2" }
+  },
+  {
+    id: 9,
+    text: "Проводится ли в настоящее время протезирование зубов (напр. импланты, коронки, вкладки)?",
+    note: "При ответе «Да» я согласен(а) с условием: обязательство по страховой выплате не распространяется на уже начатое протезирование зубов.",
+    extra: null
+  },
+  {
+    id: 10,
+    text: "Рекомендовано ли протезирование зубов (напр. импланты, коронки, вкладки) в будущем?",
+    note: "При ответе «Да» я согласен(а) с условием: обязательство по страховой выплате не распространяется на рекомендованное протезирование зубов.",
+    extra: null
+  },
+  {
+    id: 11,
+    text: "Проводится, проводилось в течение последних 3 лет или рекомендовано в будущем лечение/обследование по поводу пародонтоза?",
+    note: "При ответе «Да» я согласен(а) с условием: обязательство по страховой выплате не распространяется на лечение пародонтоза и его последствий.",
+    extra: null
+  },
+  {
+    id: 12,
+    text: "Проводится, проводилось в течение последних 3 лет или рекомендовано в будущем ортодонтическое лечение/обследование?",
+    note: "При ответе «Да» я согласен(а) с условием: обязательство по страховой выплате не распространяется на ортодонтическое лечение.",
+    extra: null
+  }
+];
+
+const answers = {};
+
+function renderQuestions() {
+  const c = document.getElementById('questionsContainer');
+  questions.forEach(q => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = 'qcard-' + q.id;
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num" id="qnum-${q.id}">${q.id}</div>
+        <div class="q-text">${q.text}</div>
+      </div>
+      ${q.extra ? `<div class="extra-input" id="extra-${q.id}"><label>${q.extra.label}</label><input type="number" id="extraval-${q.id}" placeholder="${q.extra.placeholder}" min="1" max="32"></div>` : ''}
+      <div class="yn-row">
+        <button class="yn-btn" id="ja-${q.id}" onclick="setAnswer(${q.id},'ja')">Да</button>
+        <button class="yn-btn" id="nein-${q.id}" onclick="setAnswer(${q.id},'nein')">Нет</button>
+      </div>
+      ${q.note ? `<div class="q-note" id="note-${q.id}">ℹ️ ${q.note}</div>` : ''}
+    `;
+    c.appendChild(div);
+  });
+}
+
+function setAnswer(id, val) {
+  answers[id] = val;
+  const card = document.getElementById('qcard-' + id);
+  const jaBtn = document.getElementById('ja-' + id);
+  const neinBtn = document.getElementById('nein-' + id);
+  jaBtn.className = 'yn-btn' + (val === 'ja' ? ' sel-ja' : '');
+  neinBtn.className = 'yn-btn' + (val === 'nein' ? ' sel-nein' : '');
+
+  if (val === 'ja') {
+    card.classList.add('answered-ja');
+    card.classList.remove('answered');
+  } else {
+    card.classList.add('answered');
+    card.classList.remove('answered-ja');
+  }
+
+  const note = document.getElementById('note-' + id);
+  if (note) note.classList.toggle('visible', val === 'ja');
+
+  const extra = document.getElementById('extra-' + id);
+  if (extra) extra.classList.toggle('visible', val === 'ja');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = questions.length;
+  const done = Object.keys(answers).length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+}
+
+function submitForm() {
+  const unanswered = questions.filter(q => !answers[q.id]);
+  if (unanswered.length > 0) {
+    const msg = document.getElementById('validationMsg');
+    msg.style.display = 'block';
+    const firstId = unanswered[0].id;
+    document.getElementById('qcard-' + firstId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  document.getElementById('validationMsg').style.display = 'none';
+
+  const groesse = document.getElementById('groesse').value || '—';
+  const gewicht = document.getElementById('gewicht').value || '—';
+  const name = document.getElementById('kundeVorname').value || '—';
+  const dob = document.getElementById('kundeDob').value || '—';
+  const tel = document.getElementById('kundeTel').value || '—';
+  const arzt = document.getElementById('arztAngaben').value || '—';
+
+  const today = new Date().toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' });
+
+  let lines = [];
+  lines.push('═══════════════════════════════');
+  lines.push('  АНКЕТА О СОСТОЯНИИ ЗДОРОВЬЯ');
+  lines.push('  Страхование жизни · Fairfekt');
+  lines.push('═══════════════════════════════');
+  lines.push('');
+  lines.push(`📅 Дата заполнения: ${today}`);
+  lines.push(`👤 Имя: ${name}`);
+  lines.push(`🎂 Дата рождения: ${dob}`);
+  lines.push(`📞 Телефон: ${tel}`);
+  lines.push(`📏 Рост: ${groesse} см  ⚖️ Вес: ${gewicht} кг`);
+  lines.push('');
+  lines.push('──── Ответы на вопросы ────');
+  lines.push('');
+
+  questions.forEach(q => {
+    const ans = answers[q.id];
+    const icon = ans === 'ja' ? '🔴 ДА' : '🟢 НЕТ';
+    let line = `${q.id.toString().padStart(2,'0')}. ${icon}`;
+    if (q.extra && ans === 'ja') {
+      const val = document.getElementById('extraval-' + q.id)?.value;
+      if (val) line += `  (кол-во: ${val})`;
+    }
+    lines.push(line);
+  });
+
+  lines.push('');
+  lines.push('──── Врачи / терапевты ────');
+  lines.push(arzt);
+  lines.push('');
+  lines.push('═══════════════════════════════');
+
+  const resultText = lines.join('\n');
+  document.getElementById('resultBox').textContent = resultText;
+
+  document.getElementById('formContainer').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function copyResult() {
+  const text = document.getElementById('resultBox').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showToast);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('copiedToast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+renderQuestions();
+</script>
+</body>
+</html>
